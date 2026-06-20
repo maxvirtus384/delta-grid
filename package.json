@@ -1,0 +1,32 @@
+{
+  "name": "deltagrid-backend",
+  "version": "1.0.0",
+  "description": "DeltaGrid Backend - Autonomous Self-Healing Cloud Infrastructure Platform",
+  "main": "dist/index.js",
+  "prisma": {
+    "seed": "tsx prisma/seed.ts"
+  },
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "build": "tsc",
+    "start": "node dist/index.js",
+    "lint": "eslint src --ext .ts",
+    "db:push": "prisma db push",
+    "db:seed": "prisma db seed",
+    "db:reset": "prisma db push --force-reset && prisma db seed"
+  },
+  "dependencies": {
+    "@fastify/cors": "^10.0.2",
+    "@fastify/jwt": "^9.0.3",
+    "@prisma/client": "^6.4.1",
+    "fastify": "^5.2.1",
+    "ioredis": "^5.5.0",
+    "kafkajs": "^2.2.4"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "prisma": "^6.4.1",
+    "tsx": "^4.19.4",
+    "typescript": "^5.7.3"
+  }
+}

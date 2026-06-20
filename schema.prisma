@@ -1,0 +1,162 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  SUPER_ADMIN
+  SRE_ENGINEER
+  DEVELOPER
+  VIEWER
+}
+
+enum Severity {
+  INFO
+  WARNING
+  CRITICAL
+}
+
+enum IncidentStatus {
+  OPEN
+  INVESTIGATING
+  RESOLVED
+  CLOSED
+}
+
+enum RecoveryStatus {
+  PENDING
+  IN_PROGRESS
+  SUCCESS
+  FAILED
+}
+
+model User {
+  id        String     @id @default(cuid())
+  email     String     @unique
+  password  String
+  name      String
+  role      Role       @default(DEVELOPER)
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+  auditLogs AuditLog[]
+
+  @@map("users")
+}
+
+model Service {
+  id              String           @id @default(cuid())
+  name            String
+  description     String?
+  status          String           @default("healthy")
+  uptime          Float            @default(99.9)
+  cpuUsage        Float            @default(0)
+  memoryUsage     Float            @default(0)
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+  metrics         Metric[]
+  incidents       Incident[]
+  alerts          Alert[]
+  recoveryActions RecoveryAction[]
+  predictions     Prediction[]
+  traceLogs       TraceLog[]
+
+  @@map("services")
+}
+
+model Metric {
+  id        String   @id @default(cuid())
+  serviceId String
+  cpu       Float
+  memory    Float
+  disk      Float
+  network   Float
+  timestamp DateTime @default(now())
+
+  service Service @relation(fields: [serviceId], references: [id], onDelete: Cascade)
+
+  @@map("metrics")
+}
+
+model Incident {
+  id          String         @id @default(cuid())
+  title       String
+  description String?
+  severity    Severity       @default(WARNING)
+  status      IncidentStatus @default(OPEN)
+  serviceId   String?
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+
+  service Service? @relation(fields: [serviceId], references: [id], onDelete: SetNull)
+
+  @@map("incidents")
+}
+
+model Alert {
+  id          String   @id @default(cuid())
+  title       String
+  description String?
+  severity    Severity @default(WARNING)
+  serviceId   String?
+  sentAt      DateTime @default(now())
+
+  service Service? @relation(fields: [serviceId], references: [id], onDelete: SetNull)
+
+  @@map("alerts")
+}
+
+model RecoveryAction {
+  id         String         @id @default(cuid())
+  action     String
+  serviceId  String?
+  status     RecoveryStatus @default(PENDING)
+  executedAt DateTime       @default(now())
+
+  service Service? @relation(fields: [serviceId], references: [id], onDelete: SetNull)
+
+  @@map("recovery_actions")
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  userId    String?
+  action    String
+  details   String?
+  createdAt DateTime @default(now())
+
+  user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@map("audit_logs")
+}
+
+model Prediction {
+  id          String   @id @default(cuid())
+  serviceId   String
+  type        String
+  confidence  Float
+  description String?
+  createdAt   DateTime @default(now())
+
+  service Service @relation(fields: [serviceId], references: [id], onDelete: Cascade)
+
+  @@map("predictions")
+}
+
+model TraceLog {
+  id        String   @id @default(cuid())
+  traceId   String
+  serviceId String?
+  spanId    String?
+  parentId  String?
+  operation String
+  duration  Float
+  timestamp DateTime @default(now())
+
+  service Service? @relation(fields: [serviceId], references: [id], onDelete: SetNull)
+
+  @@map("trace_logs")
+}
