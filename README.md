@@ -230,10 +230,4 @@ Delta Grid/
 
 MIT License - feel free to use this project for learning and development purposes.
 
-## 🤝 Contributing
-
 Contributions are welcome! Please feel free to submit a Pull Request.
-
----
-
-Built with ❤️ by DeltaGrid Team
